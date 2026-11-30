@@ -11,18 +11,23 @@ keywords = ["diff", "merge", "gtk4", "tool", "vcs"]
 categories = ["gui", "development-tools"]
 
 [features]
-default = ["gui"]
-gui = ["gtk4", "gio", "glib", "cairo-rs", "pango", "gdk4", "sourceview5", "libadwaita"]
+default = ["gui", "gtk4"]
+gui = ["dep:gtk4", "dep:gio", "dep:glib", "dep:cairo-rs", "dep:pango", "dep:gdk4", "dep:sourceview5", "dep:libadwaita"]
+gtk4 = ["dep:gtk4", "dep:gio", "dep:glib", "dep:cairo-rs", "dep:pango", "dep:gdk4", "dep:sourceview5", "dep:libadwaita"]
+gtk3 = ["dep:gtk3", "dep:gio", "dep:glib", "dep:cairo-rs", "dep:pango", "dep:gdk3", "dep:sourceview4"]
 
 [dependencies]
 # GTK 4 ecosystem (gtk-rs 0.10.x — enables FileDialog from GTK 4.10+)
 gtk4 = { version = "0.10", features = ["v4_14"], optional = true }
+gtk3 = { package = "gtk", version = "0.18", optional = true }
 gio = { version = "0.21", optional = true }
 glib = { version = "0.21", optional = true }
 cairo-rs = { version = "0.21", optional = true }
 pango = { version = "0.21", optional = true }
 gdk4 = { version = "0.10", optional = true }
+gdk3 = { package = "gdk", version = "0.18", optional = true }
 sourceview5 = { version = "0.10", features = ["v5_12"], optional = true }
+sourceview4 = { version = "0.5", optional = true }
 libadwaita = { version = "0.8", features = ["v1_5"], optional = true }
 
 # Utilities

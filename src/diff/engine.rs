@@ -64,7 +64,6 @@ impl LineDiff {
     pub fn pair_changes(
         &self,
         from_pane: usize,
-        to_pane: usize,
         visible: Option<(usize, usize)>,
     ) -> Vec<(usize, &Chunk)> {
         self.chunks
@@ -99,7 +98,7 @@ impl LineDiff {
         pane: usize,
         visible: Option<(usize, usize)>,
     ) -> Vec<(usize, &Chunk)> {
-        self.pair_changes(pane, if pane == 0 { 1 } else { 0 }, visible)
+        self.pair_changes(pane, visible)
     }
 }
 

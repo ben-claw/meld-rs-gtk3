@@ -3,10 +3,18 @@
 //!
 //! Matches `menus.ui` (186 lines), `about-dialog.ui`, and `help-overlay.ui`.
 
-use glib::prelude::*;
+
+
+#[cfg(feature = "gtk4")]
 use gtk4 as gtk;
-use gtk4::prelude::*;
+#[cfg(feature = "gtk4")]
 use libadwaita as adw;
+
+#[cfg(feature = "gtk3")]
+use gtk3 as gtk;
+
+use glib::prelude::*;
+use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::process::ExitCode;

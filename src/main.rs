@@ -9,10 +9,11 @@
     windows_subsystem = "windows"
 )]
 
+#[cfg(feature = "gui")]
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-#[cfg(feature = "gui")]
+#[cfg(feature = "gtk4")]
 use libadwaita as adw;
 
 /// Populate `XDG_DATA_DIRS` so GLib can find GSettings schemas at runtime.
@@ -23,6 +24,7 @@ use libadwaita as adw;
 ///
 /// Both are prepended to any existing `XDG_DATA_DIRS` value so system
 /// directories are not lost.
+#[cfg(feature = "gui")]
 fn init_data_dir() {
     let mut dirs: Vec<PathBuf> = std::env::var("XDG_DATA_DIRS")
         .ok()
@@ -154,24 +156,39 @@ fn main() -> ExitCode {
             meld_rs::i18n::current_language().unwrap_or_else(|| "C (English)".to_string())
         );
 
-        if let Err(e) = gtk4::init() {
-            let msg = format!(
-                "Failed to initialize GTK4: {e}\n\
-                 Make sure GTK4 runtime libraries are installed and on PATH."
-            );
-            meld_rs::log_diag(&msg);
-            return ExitCode::from(1);
+        #[cfg(feature = "gtk4")]
+        {
+            if let Err(e) = gtk4::init() {
+                let msg = format!(
+                    "Failed to initialize GTK4: {e}\n\
+                     Make sure GTK4 runtime libraries are installed and on PATH."
+                );
+                meld_rs::log_diag(&msg);
+                return ExitCode::from(1);
+            }
+
+            // libadwaita provides the preferences dialog (Adw.PreferencesDialog)
+            // and the colour-scheme override used by the style-variant setting.
+            if let Err(e) = adw::init() {
+                let msg = format!(
+                    "Failed to initialize libadwaita: {e}\n\
+	                 Make sure libadwaita runtime libraries are installed and on PATH."
+                );
+                meld_rs::log_diag(&msg);
+                return ExitCode::from(1);
+            }
         }
 
-        // libadwaita provides the preferences dialog (Adw.PreferencesDialog)
-        // and the colour-scheme override used by the style-variant setting.
-        if let Err(e) = adw::init() {
-            let msg = format!(
-                "Failed to initialize libadwaita: {e}\n\
-                 Make sure libadwaita runtime libraries are installed and on PATH."
-            );
-            meld_rs::log_diag(&msg);
-            return ExitCode::from(1);
+        #[cfg(feature = "gtk3")]
+        {
+            if let Err(e) = gtk3::init() {
+                let msg = format!(
+                    "Failed to initialize GTK4: {e}\n\
+                     Make sure GTK3 runtime libraries are installed and on PATH."
+                );
+                meld_rs::log_diag(&msg);
+                return ExitCode::from(1);
+            }
         }
 
         let args: Vec<String> = std::env::args().collect();
